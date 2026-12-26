@@ -1,0 +1,76 @@
+{
+  "model": "random_forest",
+  "split_unit": "subject",
+  "macro_f1_test": 0.7257,
+  "n_train": 2402,
+  "n_test": 731,
+  "n_subjects": 5,
+  "leave_one_subject_out": {
+    "macro_f1": 0.8498,
+    "recall_per_person": {
+      "ban_01": {
+        "alert": 0.91,
+        "drowsy": 0.97,
+        "distracted": 0.66
+      },
+      "ban_02": {
+        "alert": 0.45,
+        "drowsy": 0.83,
+        "distracted": 0.23
+      },
+      "ban_03": {
+        "alert": 1.0,
+        "drowsy": 0.99,
+        "distracted": 0.74
+      },
+      "ban_04": {
+        "alert": 0.72,
+        "drowsy": 1.0,
+        "distracted": 0.89
+      },
+      "ban_05": {
+        "alert": 0.69,
+        "drowsy": 0.77,
+        "distracted": 0.99
+      }
+    }
+  },
+  "confusion_matrix": [
+    [
+      132,
+      2,
+      116
+    ],
+    [
+      34,
+      181,
+      25
+    ],
+    [
+      19,
+      5,
+      217
+    ]
+  ],
+  "classes": [
+    "alert",
+    "drowsy",
+    "distracted"
+  ],
+  "feature_importance": {
+    "head_std": 0.1691,
+    "perclos": 0.1567,
+    "gaze_std": 0.1386,
+    "away_ratio": 0.1113,
+    "longest_closure_s": 0.1024,
+    "min_ear_norm": 0.0941,
+    "mean_ear_norm": 0.078,
+    "mean_blink_dur": 0.038,
+    "mean_abs_yaw": 0.0355,
+    "mean_abs_pitch": 0.0288,
+    "droop_ratio": 0.022,
+    "blink_rate": 0.0146,
+    "mean_mar": 0.0103,
+    "yawn_count": 0.0005
+  }
+}

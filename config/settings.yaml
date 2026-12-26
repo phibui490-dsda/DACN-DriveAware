@@ -1,0 +1,75 @@
+# Các ngưỡng của hệ thống, sửa ở đây rồi chạy lại.
+
+camera:
+  source: 0            # 0 = webcam mặc định; hoặc đường dẫn file video
+  width: 640
+  height: 480
+  mirror: true         # lật ngang ảnh như gương cho dễ nhìn
+
+detector:
+  model_path: models/face_landmarker.task   # tải bằng: python -m scripts.download_model
+  min_detection_confidence: 0.5
+  min_presence_confidence: 0.5
+  min_tracking_confidence: 0.5
+
+calibration:
+  enabled: true        # đo mắt mở, hướng nhìn và tư thế đầu chuẩn của tài xế
+  duration_s: 8.0      # nhìn thẳng, mắt mở tự nhiên trong khoảng này
+  min_samples: 60      # số khung hình có mặt tối thiểu
+  min_ear_open: 0.15   # EAR mắt mở đo được thấp hơn mức này => coi là nhắm mắt, hiệu chuẩn lại
+
+eyes:
+  closed_ratio: 0.70   # mắt coi là "nhắm" khi ear_norm < closed_ratio (xấp xỉ P80)
+  droop_ratio: 0.85    # vùng sụp mí lửng: closed_ratio <= ear_norm < droop_ratio
+  blink_min_s: 0.05    # nhắm ngắn hơn mức này bị coi là nhiễu landmark
+  blink_max_s: 0.50    # nhắm dài hơn mức này không còn là chớp mắt bình thường
+  microsleep_s: 1.5    # nhắm liên tục >= mức này => cảnh báo nghiêm trọng
+
+mouth:
+  yawn_mar: 0.60       # MAR > ngưỡng là miệng mở rộng
+  yawn_min_s: 1.2      # mở liên tục >= mức này mới tính là 1 cái ngáp
+
+head:
+  yaw_limit_deg: 25.0    # quay đầu trái/phải quá mức này (so với lúc hiệu chuẩn)
+  pitch_limit_deg: 20.0  # cúi/ngẩng đầu quá mức này
+  gaze_limit: 0.18       # độ lệch mống mắt chuẩn hoá quá mức này => liếc rời đường
+  distraction_s: 2.0     # quay đầu hoặc liếc mắt liên tục >= mức này => mất tập trung
+  no_face_s: 2.0         # không thấy mặt liên tục >= mức này => cảnh báo
+
+perclos:
+  window_s: 30.0         # cửa sổ trượt phân tích theo thời gian
+  warning: 0.15          # PERCLOS >= 15% => cảnh báo
+  critical: 0.30         # PERCLOS >= 30% => cảnh báo nghiêm trọng
+  min_window_fill: 0.5   # chỉ đánh giá PERCLOS/ML khi cửa sổ đầy >= 50%
+  min_valid_ratio: 0.5   # tỉ lệ khung hình thấy mặt tối thiểu trong cửa sổ
+
+hypnosis:
+  enabled: true          # phát hiện dấu hiệu "giấc ngủ trắng" (mở mắt đờ đẫn)
+  min_stare_s: 12.0      # thời gian đờ đẫn liên tục tối thiểu
+  max_gaze_std: 0.03     # độ biến thiên ánh nhìn rất nhỏ => mắt đứng yên bất thường
+  max_head_std: 1.5      # độ biến thiên góc đầu rất nhỏ (độ) => đầu bất động
+  min_droop_ratio: 0.30  # có sụp mí lửng tối thiểu 30% thời gian
+
+decision:
+  use_ml: true                         # kết hợp luật ngưỡng với model Random Forest
+  model_path: models/state_classifier.joblib
+  ml_threshold: 0.70                   # xác suất tối thiểu để tin model AI
+  yawn_count_warning: 2                # số cái ngáp trong cửa sổ để cảnh báo
+  slow_blink_count: 3                  # số lần chớp chậm (blink_max_s..microsleep_s) trong cửa sổ để cảnh báo
+  distraction_critical_s: 4.0          # mất tập trung / mất mặt >= mức này => nghiêm trọng
+  recovery_s: 2.0                      # phải ổn định bấy lâu mới hạ cảnh báo (chống nhấp nháy)
+
+alert:
+  enabled: true
+  volume: 0.8                # 0.0 - 1.0
+  warning_cooldown_s: 3.0    # khoảng cách giữa 2 lần kêu ở mức WARNING
+  critical_cooldown_s: 1.0   # khoảng cách ở mức CRITICAL
+
+database:
+  enabled: true
+  path: data/driver_monitor.db
+
+display:
+  show_window: true
+  draw_landmarks: true
+  log_level: INFO
