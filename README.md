@@ -1,4 +1,13 @@
-# Giám sát buồn ngủ và mất tập trung của tài xế
+# DACN-DriveAware
+Đồ án chuyên ngành - Học máy &amp; Ứng dụng - Bùi Nhựt Phi
+
+# DriveAware: Hệ thống cảnh báo buồn ngủ và mất tập trung cho tài xế dựa trên chỉ số PERCLOS và mốc khuôn mặt
+
+## Câu định vị: Đồ án giải quyết vấn đề phát hiện sớm các dấu hiệu buồn ngủ và mất tập trung nhằm giảm nguy cơ lái xe không an toàn cho tài xế phương tiện cơ giới đường bộ từ 4 bánh trở lên, đo bằng: số cảnh báo nhầm mỗi giờ video và độ trễ cảnh báo.
+
+## Bảng đối chứng Trước – Sau:
+| Chỉ số | Cách đo | Trạng thái Trước | Trạng thái sau | Ngày đo | Bằng chứng |
+|---|---|---|---|---|---|
 
 Đồ án chuyên ngành: dùng webcam để phát hiện tài xế **buồn ngủ** hoặc **mất tập trung** và phát cảnh báo âm thanh 2 mức (WARNING / CRITICAL). Chạy hoàn toàn trên CPU, không cần GPU, không lưu ảnh hay video.
 
