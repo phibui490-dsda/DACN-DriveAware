@@ -3,27 +3,7 @@
 
 # DriveAware: Hệ thống cảnh báo buồn ngủ và mất tập trung cho tài xế dựa trên chỉ số PERCLOS và mốc khuôn mặt
 
-## Câu định vị
-
-Đồ án giải quyết vấn đề phát hiện sớm các dấu hiệu buồn ngủ và mất tập trung nhằm giảm nguy cơ lái xe không an toàn cho tài xế phương tiện cơ giới đường bộ từ 4 bánh trở lên, đo bằng: số cảnh báo nhầm mỗi giờ video và độ trễ cảnh báo.
-
-## Bảng đối chứng Trước – Sau
-
-| Chỉ số | Cách đo | Trạng thái Trước | Trạng thái Sau | Ngày đo | Bằng chứng |
-|---|---|---|---|---|---|
-| Độ trễ cảnh báo | Thời gian từ lúc bắt đầu tình huống đến cảnh báo đúng loại (`scripts.evaluate`) | Chưa đo | Nhắm mắt 1,9–2,6 s · quay/cúi đầu 2,5–3,6 s · rời khung hình 2,7–3,5 s · chớp chậm 4,1–5,5 s · ngáp 5,9–6,4 s · liếc mắt 4,2–6,9 s | 26/12/2026 | [`data/evaluation.csv`](data/evaluation.csv) (người diễn `final_01`) |
-| Cảnh báo nhầm khi tỉnh táo | Số lần báo nhầm trên số lần diễn 3 tình huống tỉnh táo | Chưa đo | 1/9 lần (liếc gương rất nhanh). **Chưa đo theo giờ video** | 26/12/2026 | [`data/evaluation.csv`](data/evaluation.csv) |
-| Tình huống nhận đúng | Số tình huống đúng trên 30 lần diễn | Chưa đo | 29/30 | 26/12/2026 | [`data/evaluation.csv`](data/evaluation.csv) |
-| Tốc độ xử lý | Thời gian mỗi khung hình trên CPU | Chưa đo | ≈ 12 ms (≈ 84 FPS) | 26/12/2026 | [`data/evaluation.csv`](data/evaluation.csv) |
-| macro-F1 của Random Forest | Bỏ riêng từng người trong 5 người ra để test | Chưa đo | 0,85 | 26/12/2026 | [`models/metrics.json`](models/metrics.json) |
-
-Cột "Trước" ghi **Chưa đo** vì chưa có phép so sánh với một phương án gốc (chỉ luật ngưỡng, hoặc một baseline đơn giản) trên cùng bài kiểm tra. Xem thêm phần [Kết quả đã đo](#kết-quả-đã-đo) để biết giới hạn của các số trên.
-
-## Tổng quan
-
-Dùng webcam để phát hiện tài xế **buồn ngủ** hoặc **mất tập trung** và phát cảnh báo âm thanh 2 mức (WARNING / CRITICAL). Chạy hoàn toàn trên CPU, không cần GPU, không lưu ảnh hay video.
-
-**Tính năng**
+## Tính năng
 
 - Nhận diện 478 mốc khuôn mặt bằng MediaPipe Face Landmarker.
 - Tính độ mở mắt (EAR), độ mở miệng (MAR), góc đầu (yaw/pitch) và hướng nhìn của mống mắt.
@@ -140,7 +120,16 @@ Số liệu thật từ dữ liệu tự thu bằng webcam. **Đây không phả
 
 Người 2 kém nhất vì ít dữ liệu nhất và kiểu diễn khác các người còn lại. Lần chia train/test ngẫu nhiên theo người cho macro-F1 thấp hơn, 0,73.
 
-**Toàn hệ thống** (`scripts.evaluate`, 1 người diễn, 10 tình huống × 3 lần): đúng 29/30, báo động giả 1/9, ≈ 84 FPS. Độ trễ chi tiết có trong bảng đối chứng ở đầu trang.
+**Toàn hệ thống** (`scripts.evaluate`, 1 người diễn, 10 tình huống × 3 lần, kết quả trong [`data/evaluation.csv`](data/evaluation.csv)): đúng 29/30, báo động giả 1/9 lần tỉnh táo, ≈ 12 ms mỗi khung hình (≈ 84 FPS) trên CPU.
+
+| Tình huống | Độ trễ cảnh báo |
+|---|---|
+| Nhắm mắt 3 giây | 1,9 – 2,6 s |
+| Quay đầu, cúi đầu | 2,5 – 3,6 s |
+| Rời khung hình | 2,7 – 3,5 s |
+| Chớp mắt chậm | 4,1 – 5,5 s |
+| Ngáp | 5,9 – 6,4 s |
+| Liếc mắt | 4,2 – 6,9 s |
 
 Lưu ý khi đọc kết quả:
 - Mỗi tình huống chỉ dài 12 đến 15 giây, còn model chỉ hoạt động khi cửa sổ 30 giây đầy 50%, nên 29/30 chủ yếu phản ánh luật ngưỡng, không phải Random Forest. Chưa có số so sánh trước/sau khi dùng model.
