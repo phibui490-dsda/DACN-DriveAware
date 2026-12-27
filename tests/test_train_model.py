@@ -13,7 +13,6 @@ from tests.test_decision import obs
 
 
 def _write_fake_csv(path, rng):
-    # Mỗi lớp có tâm khác nhau ở vài đặc trưng; 2 người để chia train/test theo subject.
     centers = {0: {"perclos": 0.05}, 1: {"perclos": 0.35, "mean_ear_norm": 0.6}, 2: {"away_ratio": 0.6}}
     base = {n: 0.5 for n in FEATURE_NAMES}
     with path.open("w", newline="", encoding="utf-8") as f:

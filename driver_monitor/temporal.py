@@ -15,7 +15,7 @@ FEATURE_NAMES = (
     "mean_mar", "mean_abs_yaw", "mean_abs_pitch", "away_ratio", "longest_closure_s",
     "droop_ratio", "gaze_std", "head_std",
 )
-_LOST_DOWN_FRAC = 0.3  # mất mặt khi |pitch| lớn nhất trong _LOST_LOOKBACK_S trước đó > 30% ngưỡng pitch => cúi đầu quá sâu
+_LOST_DOWN_FRAC = 0.3  # mất mặt sau khi |pitch| vượt tỉ lệ này của pitch_limit => coi là cúi đầu
 _LOST_LOOKBACK_S = 1.0
 _MAX_DT = 0.5 # giới hạn bước thời gian để khung hình bị treo không làm lệch thống kê
 
@@ -43,7 +43,7 @@ class Observation:
     gaze_std: float = 0.0
     head_std: float = 0.0
     slow_blink_count: int = 0  # số lần nhắm mắt chậm trong cửa sổ (chỉ dùng cho luật)
-    lost_while_down: bool = False  # mất mặt ngay sau khi đầu đã cúi/nghiêng nhiều (chỉ dùng cho luật)
+    lost_while_down: bool = False  # mất mặt ngay sau khi cúi/nghiêng đầu (chỉ dùng cho luật)
 
     def feature_vector(self) -> list[float]:
         return [float(getattr(self, name)) for name in FEATURE_NAMES]
@@ -69,7 +69,7 @@ class TemporalAnalyzer:
         self._no_face_s = 0.0
         self._gaze_away = False
         self._had_face = False
-        self._recent_pitch: deque[tuple[float, float]] = deque()  # (ts, |pitch|) trong _LOST_LOOKBACK_S gần nhất
+        self._recent_pitch: deque[tuple[float, float]] = deque()
         self._lost_while_down = False
 
     def update(self, m: FrameMetrics) -> Observation:
@@ -82,7 +82,6 @@ class TemporalAnalyzer:
 
         if not m.face_found:
             if self._had_face:
-                # Mặt biến mất ngay sau khi đầu đã nghiêng/cúi nhiều: là cúi đầu quá sâu, không phải rời khỏi khung hình
                 peak = max((p for _, p in self._recent_pitch), default=0.0)
                 self._lost_while_down = peak > _LOST_DOWN_FRAC * self.head.pitch_limit_deg
                 self._had_face = False

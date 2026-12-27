@@ -14,7 +14,9 @@ external_data/
 
 *.tar.gz
 
-# Model đã train và số liệu của nó được đưa lên repo để chạy ngay (nhỏ, ~1 MB)
 !models/state_classifier.joblib
 !models/metrics.json
 
+
+# Kết quả đánh giá được đưa lên repo làm bằng chứng
+!data/evaluation.csv

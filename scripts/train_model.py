@@ -93,7 +93,7 @@ def main() -> None:
     print(f"Chia theo {split_unit}: Train = {train.sum()} mẫu | Test = {test.sum()} mẫu")
 
     def make_rf() -> RandomForestClassifier:
-        # depth 5 / leaf 5 chọn qua leave-one-subject-out (8/3 cho kết quả kém hơn trên người lạ)
+        # depth 5 / leaf 5 chọn qua leave-one-subject-out
         return RandomForestClassifier(n_estimators=200, max_depth=5, min_samples_leaf=5,
                                       class_weight="balanced", random_state=args.seed, n_jobs=-1)
 
@@ -140,7 +140,7 @@ def main() -> None:
         "classes": list(CLASS_NAMES),
         "feature_importance": importances,
     }
-    clf = make_rf().fit(X, y)  # model dùng thật được huấn luyện lại trên toàn bộ dữ liệu
+    clf = make_rf().fit(X, y)  # model lưu lại huấn luyện trên toàn bộ dữ liệu
     out = resolve_path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump({"pipeline": clf, "feature_names": list(FEATURE_NAMES), "metrics": metrics}, out)

@@ -95,7 +95,7 @@ class DecisionEngine:
     def _rule_decision(self, o: Observation) -> Decision:
         if o.no_face_s >= self.head.no_face_s:
             level = Level.CRITICAL if o.no_face_s >= self.cfg.distraction_critical_s else Level.WARNING
-            if o.lost_while_down:  # mặt mất ngay sau khi cúi/nghiêng đầu nhiều: cúi quá sâu, không phải rời khung hình
+            if o.lost_while_down:
                 return Decision(State.DISTRACTED, level, [f"Head down, face lost {o.no_face_s:.1f}s"])
             return Decision(State.NO_FACE, level, [f"No face {o.no_face_s:.1f}s"])
         d_lvl, d_rs = self._drowsy_rule(o)

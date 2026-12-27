@@ -1,38 +1,56 @@
 # DACN-DriveAware
-Đồ án chuyên ngành - Học máy &amp; Ứng dụng - Bùi Nhựt Phi
+Đồ án chuyên ngành - Học máy & Ứng dụng - Bùi Nhựt Phi
 
 # DriveAware: Hệ thống cảnh báo buồn ngủ và mất tập trung cho tài xế dựa trên chỉ số PERCLOS và mốc khuôn mặt
 
-## Câu định vị: Đồ án giải quyết vấn đề phát hiện sớm các dấu hiệu buồn ngủ và mất tập trung nhằm giảm nguy cơ lái xe không an toàn cho tài xế phương tiện cơ giới đường bộ từ 4 bánh trở lên, đo bằng: số cảnh báo nhầm mỗi giờ video và độ trễ cảnh báo.
+## Câu định vị
 
-## Bảng đối chứng Trước – Sau:
-| Chỉ số | Cách đo | Trạng thái Trước | Trạng thái sau | Ngày đo | Bằng chứng |
+Đồ án giải quyết vấn đề phát hiện sớm các dấu hiệu buồn ngủ và mất tập trung nhằm giảm nguy cơ lái xe không an toàn cho tài xế phương tiện cơ giới đường bộ từ 4 bánh trở lên, đo bằng: số cảnh báo nhầm mỗi giờ video và độ trễ cảnh báo.
+
+## Bảng đối chứng Trước – Sau
+
+| Chỉ số | Cách đo | Trạng thái Trước | Trạng thái Sau | Ngày đo | Bằng chứng |
 |---|---|---|---|---|---|
+| Độ trễ cảnh báo | Thời gian từ lúc bắt đầu tình huống đến cảnh báo đúng loại (`scripts.evaluate`) | Chưa đo | Nhắm mắt 1,9–2,6 s · quay/cúi đầu 2,5–3,6 s · rời khung hình 2,7–3,5 s · chớp chậm 4,1–5,5 s · ngáp 5,9–6,4 s · liếc mắt 4,2–6,9 s | 26/12/2026 | [`data/evaluation.csv`](data/evaluation.csv) (người diễn `final_01`) |
+| Cảnh báo nhầm khi tỉnh táo | Số lần báo nhầm trên số lần diễn 3 tình huống tỉnh táo | Chưa đo | 1/9 lần (liếc gương rất nhanh). **Chưa đo theo giờ video** | 26/12/2026 | [`data/evaluation.csv`](data/evaluation.csv) |
+| Tình huống nhận đúng | Số tình huống đúng trên 30 lần diễn | Chưa đo | 29/30 | 26/12/2026 | [`data/evaluation.csv`](data/evaluation.csv) |
+| Tốc độ xử lý | Thời gian mỗi khung hình trên CPU | Chưa đo | ≈ 12 ms (≈ 84 FPS) | 26/12/2026 | [`data/evaluation.csv`](data/evaluation.csv) |
+| macro-F1 của Random Forest | Bỏ riêng từng người trong 5 người ra để test | Chưa đo | 0,85 | 26/12/2026 | [`models/metrics.json`](models/metrics.json) |
 
-Đồ án chuyên ngành: dùng webcam để phát hiện tài xế **buồn ngủ** hoặc **mất tập trung** và phát cảnh báo âm thanh 2 mức (WARNING / CRITICAL). Chạy hoàn toàn trên CPU, không cần GPU, không lưu ảnh hay video.
+Cột "Trước" ghi **Chưa đo** vì chưa có phép so sánh với một phương án gốc (chỉ luật ngưỡng, hoặc một baseline đơn giản) trên cùng bài kiểm tra. Xem thêm phần [Kết quả đã đo](#kết-quả-đã-đo) để biết giới hạn của các số trên.
 
-## Tính năng
+## Tổng quan
+
+Dùng webcam để phát hiện tài xế **buồn ngủ** hoặc **mất tập trung** và phát cảnh báo âm thanh 2 mức (WARNING / CRITICAL). Chạy hoàn toàn trên CPU, không cần GPU, không lưu ảnh hay video.
+
+**Tính năng**
 
 - Nhận diện 478 mốc khuôn mặt bằng MediaPipe Face Landmarker.
 - Tính độ mở mắt (EAR), độ mở miệng (MAR), góc đầu (yaw/pitch) và hướng nhìn của mống mắt.
-- **Hiệu chuẩn 8 giây đầu** theo từng người, nên không phụ thuộc kích thước mắt hay vị trí ngồi.
+- Hiệu chuẩn 8 giây đầu theo từng người, nên không phụ thuộc kích thước mắt hay vị trí ngồi.
 - Thống kê trên cửa sổ trượt 30 giây: PERCLOS, chớp mắt chậm, ngáp, nhìn lệch, mắt đờ đẫn.
 - Phát hiện 4 trạng thái: tỉnh táo, buồn ngủ, mất tập trung, không thấy mặt.
-- Quyết định bằng luật ngưỡng, kết hợp thêm Random Forest nếu đã train.
+- Quyết định bằng luật ngưỡng, kết hợp thêm Random Forest.
 - Cảnh báo âm thanh 2 mức, lưu lịch sử phiên và sự kiện vào SQLite.
-- Các ngưỡng đều nằm trong một file cấu hình, báo lỗi nếu gõ sai tên khóa.
+- Các ngưỡng nằm trong một file cấu hình, báo lỗi nếu gõ sai tên khóa.
 
 ## Cách hoạt động
 
 ```
 camera → detector → features → calibration → temporal → decision → alert
-          (478 mốc)  (EAR, MAR,  (8 s đầu)   (cửa sổ     (luật ngưỡng   + database
-                      góc đầu,                30 s,       + Random        (SQLite)
-                      hướng nhìn)             14 đặc      Forest)
-                                              trưng)
+                                                                  └→ database (SQLite)
 ```
 
-Random Forest chỉ là lớp bổ trợ: luật ngưỡng chạy trước; model được dùng khi cửa sổ 30 giây đã đầy ít nhất 50% và nếu độ tin cậy ≥ 70% thì nâng cảnh báo lên mức WARNING. Model không bao giờ hạ cảnh báo của luật.
+| Bước | Việc làm |
+|---|---|
+| `camera`, `detector` | Lấy khung hình, trích 478 mốc khuôn mặt |
+| `features` | EAR, MAR, góc đầu, hướng nhìn |
+| `calibration` | Đo mức chuẩn của từng người trong 8 giây đầu |
+| `temporal` | Cửa sổ trượt 30 giây, 14 đặc trưng (PERCLOS, chớp chậm, ngáp, nhìn lệch...) |
+| `decision` | Luật ngưỡng, kèm Random Forest |
+| `alert`, `database` | Cảnh báo âm thanh và lưu sự kiện |
+
+Random Forest chỉ là lớp bổ trợ: luật ngưỡng chạy trước; model được dùng khi cửa sổ 30 giây đã đầy ít nhất 50%, và nếu độ tin cậy ≥ 70% thì nâng cảnh báo lên mức WARNING. Model không bao giờ hạ cảnh báo của luật.
 
 ## Cài đặt
 
@@ -110,7 +128,7 @@ Chạy 10 tình huống diễn lại trước webcam, mỗi tình huống 3 lầ
 
 Số liệu thật từ dữ liệu tự thu bằng webcam. **Đây không phải độ chính xác tổng quát**: chỉ có 5 người, và mọi trạng thái đều do người thu diễn lại, không phải buồn ngủ thật.
 
-**Random Forest** (`models/metrics.json`): train trên 3.133 mẫu của 5 người. Khi bỏ riêng từng người ra để test, macro-F1 gộp là **0,85**.
+**Random Forest** (`models/metrics.json`): train trên 3.133 mẫu của 5 người. Khi bỏ riêng từng người ra để test (train trên 4 người, test trên người còn lại), macro-F1 gộp là **0,85**. Tỉ lệ nhận đúng từng lớp:
 
 | Người bị bỏ ra | Tỉnh táo | Buồn ngủ | Mất tập trung |
 |---|---|---|---|
@@ -120,21 +138,15 @@ Số liệu thật từ dữ liệu tự thu bằng webcam. **Đây không phả
 | Người 4 | 72% | 100% | 89% |
 | Người 5 | 69% | 77% | 99% |
 
-(Tỉ lệ nhận đúng của từng lớp.) Người 2 kém nhất, vì ít dữ liệu nhất và kiểu diễn khác các người còn lại. Lần chia train/test ngẫu nhiên theo người cho macro-F1 thấp hơn, 0,73.
+Người 2 kém nhất vì ít dữ liệu nhất và kiểu diễn khác các người còn lại. Lần chia train/test ngẫu nhiên theo người cho macro-F1 thấp hơn, 0,73.
 
-**Toàn hệ thống** (`scripts.evaluate`, 1 người diễn, 10 tình huống × 3 lần):
-
-| Chỉ số | Giá trị |
-|---|---|
-| Số tình huống đúng | 29/30 |
-| Báo động giả (lúc tỉnh táo) | 1/9 |
-| Độ trễ cảnh báo | nhắm mắt ≈ 2 s, quay/cúi đầu ≈ 3 s, ngáp ≈ 6 s, liếc mắt 4 đến 7 s |
-| Thời gian xử lý | ≈ 12 ms/khung hình (≈ 84 FPS) trên CPU |
+**Toàn hệ thống** (`scripts.evaluate`, 1 người diễn, 10 tình huống × 3 lần): đúng 29/30, báo động giả 1/9, ≈ 84 FPS. Độ trễ chi tiết có trong bảng đối chứng ở đầu trang.
 
 Lưu ý khi đọc kết quả:
 - Mỗi tình huống chỉ dài 12 đến 15 giây, còn model chỉ hoạt động khi cửa sổ 30 giây đầy 50%, nên 29/30 chủ yếu phản ánh luật ngưỡng, không phải Random Forest. Chưa có số so sánh trước/sau khi dùng model.
-- Mất mặt sau khi đầu cúi hoặc nghiêng nhiều được báo là **mất tập trung**; mất mặt khi nhìn thẳng báo là **không thấy mặt**. Góc đầu không phân biệt được "cúi quá sâu" với "ra khỏi khung hình" nên tình huống "rời khung hình" chấp nhận cả hai kết quả.
+- Mất mặt sau khi đầu cúi hoặc nghiêng nhiều được báo là **mất tập trung**; mất mặt khi nhìn thẳng báo là **không thấy mặt**. Góc đầu không phân biệt được "cúi quá sâu" với "ra khỏi khung hình", nên tình huống "rời khung hình" chấp nhận cả hai kết quả.
 - Lỗi còn lại: liếc gương rất nhanh đôi lúc bị báo nhầm là mất tập trung.
+- `data/evaluation.csv` gồm cả các lần chạy thử trong lúc chỉnh hệ thống (`test_01` đến `test_04`). Số liệu cuối cùng là của `final_01`.
 - Có thử thêm bộ dữ liệu công khai (YawDD, DMD) nhưng model train trên chúng nhận ra rất kém dữ liệu tự thu (khác camera và cách quay), nên không dùng.
 - Dữ liệu tự thu (`data/real_features.csv`) không đưa lên repo. Thu lại bằng `collect_data`.
 

@@ -32,7 +32,6 @@ class Scenario:
     instruction: str  # không dấu vì cv2.putText chỉ vẽ được ASCII
     expected: State
     duration_s: float = 12.0
-    # Trạng thái khác cũng chấp nhận là đúng (vẫn tính là đúng loại cảnh báo mong đợi)
     also_accept: tuple[State, ...] = ()
 
 
@@ -46,9 +45,7 @@ SCENARIOS = (
     Scenario("quay_dau", "Turn your head left for 5 seconds", State.DISTRACTED),
     Scenario("cui_dau", "Look down (like using a phone) for 5 seconds", State.DISTRACTED),
     Scenario("liec_mat", "Keep head still, look aside with eyes 5 seconds", State.DISTRACTED),
-    # Mất mặt sau khi đầu cúi/nghiêng thì hệ thống báo DISTRACTED (xem TemporalAnalyzer.lost_while_down). Góc đầu
-    # không phân biệt được "cúi quá sâu" với "đứng dậy/đi ngang ra khỏi khung" (đo: 9-30° so với 14-19°), và trên xe
-    # cả hai đều là rời mắt khỏi đường, nên chấp nhận cả hai kết quả. Đây là quyết định thiết kế, không phải lỗi.
+    # Góc đầu không phân biệt được "cúi quá sâu" với "ra khỏi khung" (đo: 9-30° so với 14-19°) nên chấp nhận cả hai.
     Scenario("roi_khung_hinh", "Move out of the camera view for 5 seconds", State.NO_FACE,
              also_accept=(State.DISTRACTED,)),
 )
@@ -64,7 +61,6 @@ class Trial:
     start_ts: float
     first_alert: dict[State, float] = field(default_factory=dict)
     frame_times: list[float] = field(default_factory=list)
-    # Chẩn đoán: vì sao hệ thống kết luận như vậy
     max_abs_pitch: float = 0.0
     min_ear_norm: float = 9.0
     face_frames: int = 0

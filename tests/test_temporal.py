@@ -124,7 +124,7 @@ def test_blink_does_not_reset_side_glance(analyzer):
 
 
 def test_face_lost_after_head_down_is_flagged(analyzer):
-    _, t = feed(analyzer, 3.0, pitch=10.0)  # đang cúi (> 30% ngưỡng 20 độ)
+    _, t = feed(analyzer, 3.0, pitch=10.0)
     obs, _ = feed(analyzer, 2.5, t0=t, face_found=False)
     assert obs.no_face_s >= 2.0
     assert obs.lost_while_down
